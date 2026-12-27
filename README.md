@@ -1,4 +1,4 @@
-# MCQ Concierge v3.0
+# MCQ Concierge
 
 Plan, write, check and export multiple-choice questions with AI. Companion app to **Beyond Prompting: Evidence-Based Assessment Design With Artificial Intelligence** (APGO Faculty Development Seminar 2027) and a standalone MCQ concierge.
 
@@ -14,7 +14,7 @@ The engine is Dr. Lin's **OB/GYN MCQ Designer v2.1** (`prompts/`), preserved thr
 
 ## Branches
 
-Use a preview deployment for faculty review before production.
+Work goes to `preview` first. `main` is the live site and changes only on Dr. Lin’s explicit approval.
 
 ## Put it on Netlify
 
@@ -25,11 +25,13 @@ Use a preview deployment for faculty review before production.
 | Variable | Needed | Meaning |
 | --- | --- | --- |
 | `STUDIO_PASSWORD` | Yes | Workshop password. Without it the built-in AI stays off. Changing it signs everyone out. Use a unique password of at least 12 characters. |
-| `ANTHROPIC_API_KEY` | Yes | Server-side Anthropic API key; never put it in client code. No automatic AI Gateway fallback is implemented. |
-| `AI_MODEL` | Yes | Explicit model ID enabled for your Anthropic account. |
-| `AI_MAX_TOKENS` | No | Output cap per request, default 8000 (maximum 16000). |
+| `ANTHROPIC_API_KEY` | No | Leave unset to use Netlify AI Gateway, billed to your Netlify credits ($1 of AI use = 180 credits). Set it to bill an Anthropic Console account instead. Never put it in client code. |
+| `AI_MODEL` | No | Default `claude-opus-5-6`. `claude-sonnet-5-6` costs about half. |
+| `AI_MAX_TOKENS` | No | Output cap per request, default and maximum 16000. |
 | `SESSION_HOURLY` | No | Requests per signed-in device per hour. Default 80. |
 | `DAILY_CAP` | No | Requests per day for the whole site. Default 500. Raise it for the workshop day. |
+
+AI Gateway starts working after the first production deploy. The password must be at least 12 characters or the built-in AI stays off. Only wrong passwords count toward the sign-in limit (200 per address in 10 minutes), so a room on one Wi-Fi network can all sign in.
 
 Without any of this the site still works: every AI step has a "copy the prompt, paste the answer" path for any chatbot.
 
@@ -49,9 +51,19 @@ npx netlify dev   # local site with the server function
 
 No build step. `public/` is the site: `data.js` (all teaching content), `core.js` (prompts and checks, no DOM), `app.js` (screens), `docx.js` (docx library, MIT).
 
-## v3 changes
+## Changes
 
-Independent learner, task, Bloom and intended difficulty controls; specialty selection; review-context invalidation; before/after revisions; dashboard entry cards; explicit AI configuration and fail-closed request reservation. Existing v2.1 prompt, workshop, item analysis, exports and offline flow are retained.
+**3.1** Fixes: a tap right after typing no longer gets lost; getting a second reader, rewording the description or searching for sources no longer clears reviews; learner results are never deleted by an edit (if the wording changes they are kept, marked and left out of exports); sign-in works for a whole room. Simpler: start with the question box, one main button on the plan, details behind Adjust, the handout's four sign-off checks beside the question, one privacy tick, specialty used in every prompt. Netlify AI Gateway works again.
+
+**3.0** Independent learner, task, Bloom and intended difficulty; specialty selection; sign-off expires when the evidence or question changes; before/after comparison; request reservation.
+
+What clears what:
+
+| Change | Sign-off | AI review | Learner results |
+| --- | --- | --- | --- |
+| Question or its plan | Cleared | Cleared | Kept; marked if the wording changed |
+| Sources, pearl, claims | Cleared | Kept | Kept |
+| Set title or description | Kept | Kept | Kept |
 
 ## Still to do
 

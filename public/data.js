@@ -1,7 +1,7 @@
 // Workshop and teaching content. Source: Beyond Prompting decks (short v1, LONG v1), syllabus v1 and handout.
 // Clinical topic hints are the decks' conceptual categories only: no thresholds, doses or recommendations are added here.
 const DATA = {
-VERSION: '3.0',
+VERSION: '3.1',
 LEVELS: [
   { n: 1, s: 'Pre-clinical', t: 'Pre-clinical student', d: 'Mechanisms and foundational knowledge' },
   { n: 2, s: 'Clerkship', t: 'Clinical medical student', d: 'Common presentations, diagnosis and first steps' },
@@ -21,10 +21,8 @@ MODULE10: [[2, 'recall'], [2, 'dx'], [2, 'mgmt'], [4, 'recall'], [4, 'dx'], [4, 
 SIGN: [
   { k: 'obj', t: 'It tests the objective', h: 'The reasoning it needs matches the plan.' },
   { k: 'lvl', t: 'It suits the learner level', h: 'Hard because of judgment, not trivia or noise.' },
-  { k: 'dis', t: 'Distractors are plausible, with one best answer', h: 'No second option could be defended.' },
-  { k: 'acc', t: 'Clinical accuracy and evidence verified', h: 'You opened the source and checked each decisive claim.' },
-  { k: 'fair', t: 'Fairness, cueing and relevance reviewed', h: 'No construct-irrelevant barriers, stereotypes or answer cues.' },
-  { k: 'exp', t: 'Key and distractor explanations reviewed', h: 'All rationales and the teaching pearl match the question.' },
+  { k: 'dis', t: 'Distractors are plausible, with one best answer', h: 'No second option could be defended, and nothing gives the key away.' },
+  { k: 'acc', t: 'It is accurate, fair and verified', h: 'You checked the key and every explanation against a source.' },
 ],
 QUICK: [
   ['Deeper reasoning', 'Raise the reasoning demand: make the learner weigh findings, a contraindication or a patient-specific factor. Do not add length, irrelevant detail or obscure facts.'],
@@ -106,7 +104,7 @@ AGENDA: [
 ],
 PROVE: [
   { k: 'P', t: 'Purpose', q: 'What should the assessment accomplish?', chips: ['Create formative one-best-answer questions on [TOPIC] for [LEARNER LEVEL].', 'Write [NUMBER] items with this mix: [RECALL / DIAGNOSIS / MANAGEMENT].', 'Match every item to one of these objectives: [OBJECTIVES].', 'Raise difficulty through clinical reasoning, not length, irrelevant detail or obscure facts.'] },
-  { k: 'R', t: 'Role', q: 'What perspective and expertise should AI adopt?', chips: ['Act as an OB/GYN medical educator and an experienced assessment item writer.', 'Do not claim endorsement by USMLE, ABOG, APGO, NBME or ACOG.', 'Ask me for any missing input before you write.'] },
+  { k: 'R', t: 'Role', q: 'What perspective and expertise should AI adopt?', chips: ['Act as a medical educator in [SPECIALTY] and an experienced assessment item writer.', 'Do not claim endorsement by USMLE, ABOG, APGO, NBME or ACOG.', 'Ask me for any missing input before you write.'] },
   { k: 'O', t: 'Output', q: 'What exactly should AI produce?', chips: ['For each item: a one-paragraph vignette, a focused lead-in and four options, A to D.', 'Keep options parallel in length and grammar and from one category. No “all of the above.”', 'Build distractors from plausible reasoning errors, with exactly one defensible best answer.', 'After each item: the key, why it is best, why each distractor is wrong here, a clinical pearl and references.', 'Label each item with its objective, learner level and cognitive target.'] },
   { k: 'V', t: 'Verification', q: 'What must be checked before use?', chips: ['Before you answer, check each item for a second defensible answer, cueing, ambiguity and bias. Revise or flag it.', 'List every clinical claim, dose or threshold that faculty must verify.', 'Do not predict the percentage of learners who will miss an item.', 'End with: “Draft. Faculty verification required before use.”'] },
   { k: 'E', t: 'Evidence', q: 'What authoritative sources guide content?', chips: ['Use only the reference material I attach: [ACOG guidance, APGO objectives, protocols, literature].', 'Name the source passage that supports each key answer.', 'If a claim is not in the attached sources, say so. Never invent a citation or a link.'] },
