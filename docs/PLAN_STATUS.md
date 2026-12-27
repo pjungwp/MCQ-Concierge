@@ -10,3 +10,7 @@
 | 6 Advanced expansion | Deferred | As the plan asks |
 
 Not done: testing with the real AI, usability testing with faculty, review of the teaching content.
+
+## v4.1 refinement
+
+The home request is now the primary entry; preferences and sources are collapsed, the question gets the larger workspace, refinement offers at most three contextual suggestions, and completed checks and the question overview are collapsed. Faculty approval and active concerns remain visible. No change to the question engine or saved project format.
