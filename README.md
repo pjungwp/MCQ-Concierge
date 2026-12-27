@@ -52,6 +52,8 @@ No build step. `public/` is the site. Scripts load in this order: `data.js` (tea
 
 ## Changes
 
+**4.1** Visual and workflow refinement: start a question set directly from the landing page, see inferred preferences in a compact summary, customize only when needed, focus the editor on the question, and collapse the completed checks and question-bank overview. The existing prompt engine and workshop project model are unchanged.
+
 **4.0** From toolbox to concierge. Two ways in (create, import), one project, four stages. A plain-language request sets learner, count, specialty, focus and difficulty; taps override it. Revisions are shown for comparison and held to the part asked for. Validation combines rule checks, the AI review and faculty approval. External AI uses the same prompt, shape and checks, with a repair prompt. The workshop runs on the Studio project, so nothing is copied between screens. Projects from 3.1 open as they are, and an untouched copy stays in the browser under `ai-mcq-v1-before-4`; 3.1 workshop worksheet notes other than the baseline and PROVE prompt are only in that copy.
 
 **3.1** Fixes: a tap right after typing no longer gets lost; getting a second reader, rewording the description or searching for sources no longer clears reviews; learner results are never deleted by an edit (if the wording changes they are kept, marked and left out of exports); sign-in works for a whole room. Simpler: start with the question box, one main button on the plan, details behind Adjust, the handout's four sign-off checks beside the question, one privacy tick, specialty used in every prompt. Netlify AI Gateway works again.
