@@ -133,3 +133,40 @@ header.top>div{min-height:3.65rem}
 @media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}.home-shell{max-width:44rem}}
 @media(max-width:560px){.home-intro{grid-template-columns:minmax(0,1fr) 4rem;gap:.5rem;padding:.35rem 0}.home-art svg{max-height:4.5rem}.home-links{grid-template-columns:minmax(0,1fr);gap:.5rem}.mini-way{min-height:3.75rem}.intake-action .go{width:100%;margin:0}.intake-action .hint{font-size:.82rem}.stages a{flex-direction:row;justify-content:center;gap:.25rem;min-height:2.75rem;font-size:.76rem}.stages i{width:1.2rem;height:1.2rem;font-size:.68rem}.pref-chips>span{font-size:.75rem}.refine-form button{width:100%}.q{line-height:1.55}.opt li{grid-template-columns:1.25rem minmax(0,1fr)}.opt li .tag{grid-column:2;font-size:.8rem}.brand{font-size:1.05rem}header nav a{font-size:.85rem;padding:.55rem .15rem}}
 @media(max-width:360px){.stages a{flex-direction:column}.pref-chips>span{font-size:.72rem}.hello h1{font-size:1.75rem}}
+
+/* Studio landing page. Leave the full navigation in the editor. */
+.studio-tools,body:has(.studio-home) header.top :is(nav,.utils){display:none}
+body:has(.studio-home) .studio-tools{display:flex;margin-left:auto;gap:.6rem}
+.studio-tools>*{min-height:2.75rem}
+body:has(.studio-home) .brand span,.studio-intro em{color:var(--hot)}
+.studio-home{width:min(91%,70rem);margin:clamp(1.5rem,5vh,4rem) auto}
+.studio-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5%;align-items:center}
+.studio-intro img{display:block;width:100%;height:auto;border-radius:50% 50% 5% 5%}
+.studio-label{display:flex;align-items:center;gap:.65rem;color:var(--g);font:bold .76rem Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;margin:0}
+.studio-label:before{content:"";width:1.9rem;border-top:2px solid coral}
+.studio-intro h1{font:400 clamp(2.5rem,5vw,4.35rem)/1.05 Georgia,serif;letter-spacing:-.055em;margin:.9rem 0 1.5rem}
+.studio-choices{display:grid;gap:.9rem}
+.studio-choice{display:flex;align-items:center;gap:1.1rem;padding:1rem;border-radius:1.1rem;color:var(--ink);background:var(--mint);text-decoration:none}
+.studio-choice:nth-child(2){background:var(--peach);color:light-dark(#733311,#ffcfaf)}
+.studio-choice:last-child{background:light-dark(#ede9f6,#342c48);color:light-dark(#483667,#e8dcff)}
+.studio-choice svg{width:4.55rem;flex:none;filter:drop-shadow(0 4px 3px #44250719)}
+.studio-choice strong{font-size:1.3rem;line-height:1.2}
+.studio-choice small{display:block;font-size:.925rem;line-height:1.35;margin-top:.22rem}
+.studio-choice i{margin-left:auto;border-radius:50%;background:var(--paper);font:1.4rem/2rem Arial;text-align:center;width:2rem;flex:none}
+.studio-choice:hover strong{text-decoration:underline}
+.studio-home .home-recent{margin-top:2rem}
+@media(max-width:48rem){
+ .studio-intro{display:flex;flex-direction:column;gap:1.4rem;align-items:stretch}
+ .studio-intro img{order:-1;height:clamp(7rem,32vw,12.5rem);object-fit:cover;object-position:50% 25%;border-radius:8rem}
+ .studio-choice{padding:.8rem;gap:.75rem}
+ .studio-choice svg{width:3.4rem}
+ .studio-choice strong{font-size:1.125rem}
+ .studio-choices{gap:.65rem}
+ .studio-intro h1{font-size:clamp(2.15rem,8vw,3rem);margin:.55rem 0 1rem}
+}
+@media(max-width:34rem){
+ .studio-tools a{display:none}
+ .studio-tools button{padding:.45rem;white-space:nowrap}
+ .studio-choice i{display:none}
+ .studio-choice small{font-size:.875rem}
+}

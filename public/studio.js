@@ -7,12 +7,33 @@ const frame = (k, f) => { const s = cur(); if (!s) return '<section class="band"
 /* ---------- landing ---------- */
 const recent = () => Object.values(S.sets).sort((a, b) => b.updated - a.updated);
 const tally = (s) => `${plural(s.rows.length, 'question')} · ${s.items.length < s.rows.length ? `${s.items.length} written` : `${s.items.filter(C.signed).length} approved`}`;
-V.home = () => { const L = recent().slice(0, 3); return `<section class="band hero"><div class="in home-shell">
-<div class="home-intro"><div class="hello"><p class="eyebrow">YOUR ASSESSMENT DESIGN PARTNER</p><h1>Let's write better questions.</h1><p>Start with an idea. We’ll help you turn it into a meaningful assessment.</p></div><div class="home-art">${ART.create}</div></div>
-${intake(false)}
-<div class="home-links"><a class="mini-way peach" href="#import">${ART.improve}<span><b>Review an MCQ</b><small>Improve existing questions</small></span><span aria-hidden="true">›</span></a><a class="mini-way lil" href="#workshop">${ART.workshop}<span><b>Workshop</b><small>Beyond Prompting · 75 minutes</small></span><span aria-hidden="true">›</span></a></div>
+const studioChoice = (path, art, title, description) => `
+  <a class="studio-choice" href="#${path}">
+    ${art}<span><strong>${title}</strong><small>${description}</small></span>
+    <i aria-hidden="true">→</i>
+  </a>`;
+A.studioMenu = () => dialog('Studio menu', `<div class="stack">
+  <a class="btn" href="#projects">My projects</a>
+  <a class="btn" href="#toolkit">Toolkit</a>
+  <button data-a="textsize">Text size</button>
+  <button data-a="share">Share with a QR code</button>
+  <a class="btn" href="#about">About</a>
+</div>`);
+V.home = () => { const L = recent().slice(0, 3); return `<section class="studio-home">
+<div class="studio-intro">
+  <div>
+    <p class="studio-label">Assessment studio</p>
+    <h1>Write better <em>questions.</em></h1>
+    <div class="studio-choices">
+      ${studioChoice('new', ART.create, 'Create questions', 'Start with a topic or learning objective.')}
+      ${studioChoice('import', ART.improve, 'Review an MCQ', 'Check and improve an existing question.')}
+      ${studioChoice('workshop', ART.workshop, 'Workshop', 'Beyond Prompting · 75 minutes')}
+    </div>
+  </div>
+  <img src="mentors.webp" width="950" height="950" fetchpriority="high" alt="">
+</div>
 ${L.length ? `<div class="stack home-recent"><div class="row between"><h2>Recent projects</h2><a href="#projects">View all</a></div><div class="recent">${L.map((s) => `<button data-a="open" data-v="${s.id}"><b>${esc(s.title || s.ask || 'Untitled project')}</b><span>${tally(s)}</span></button>`).join('')}</div></div>` : ''}
-</div></section>`; };
+</section>`; };
 
 /* ---------- way in 1: say what to assess ---------- */
 const src3 = (w, k) => (w.from[k] === 'request' ? '<em class="fromreq">from your request</em>' : '');
