@@ -11,6 +11,7 @@ function render() {
   const v = V[h] ? h : 'home', ch = location.hash !== lastHash, y = scrollY, open = {}, typed = {}, same = v === shown;
   if (same) { document.querySelectorAll('details[data-k]').forEach((d) => { open[d.dataset.k] = d.open; }); document.querySelectorAll('[id^="paste-"],#pw,#cover,#change,#wsrules').forEach((e) => { typed[e.id] = e.value; }); } const sx = $('.strip')?.scrollLeft || 0;
   gates = 0; main.innerHTML = V[v]();
+  scheduleScene();
   if (same) { document.querySelectorAll('details[data-k]').forEach((d) => { if (d.dataset.k in open && !('force' in d.dataset)) d.open = open[d.dataset.k]; }); for (const k in typed) { const e = document.getElementById(k); if (e && typed[k]) e.value = typed[k]; } if ($('.strip')) $('.strip').scrollLeft = sx; const f = focus && focus !== 'main' && document.getElementById(focus); if (f) { f.focus({ preventScroll: true }); if (caret != null && f.setSelectionRange) try { f.setSelectionRange(caret, caret); } catch (e) { /* not a text field */ } } }
   shown = v; lastHash = location.hash; showSaved(); if (ch && sec) document.getElementById('s-' + sec)?.scrollIntoView(); else scrollTo(0, ch ? 0 : y);
   const nav = /^(home|new|import|studio)/.test(v) ? 'studio' : v === 'projects' ? 'projects' : /^(workshop|ws)/.test(v) ? 'workshop' : /^toolkit/.test(v) ? 'toolkit' : '';

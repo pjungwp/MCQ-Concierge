@@ -1,4 +1,29 @@
 // The Studio: two ways in, then Design, Develop, Validate and Finalize on one project.
+const studioScenes = ['mentors.webp', 'mcq-1.webp', 'mcq-2.webp', 'mcq-3.webp', 'mcq-4.webp', 'mcq-5.webp'];
+let studioScene = studioScenes[0], sceneTimer, remainingScenes = studioScenes.slice(1);
+const stillArt = window.matchMedia('(prefers-reduced-motion: reduce)');
+function scheduleScene() {
+  clearTimeout(sceneTimer);
+  const art = document.querySelector('.studio-intro img');
+  if (!art || document.hidden || stillArt.matches) return;
+  sceneTimer = setTimeout(async () => {
+    if (!remainingScenes.length) remainingScenes = studioScenes.slice();
+    const choices = remainingScenes.filter(src => src !== studioScene);
+    const next = choices[Math.floor(Math.random() * choices.length)];
+    remainingScenes.splice(remainingScenes.indexOf(next), 1);
+    const preload = new Image();
+    preload.src = next;
+    try { await preload.decode(); }
+    catch { if (art.isConnected) scheduleScene(); return; }
+    if (!art.isConnected || document.hidden || stillArt.matches) return;
+    studioScene = next;
+    art.src = next;
+    art.animate([{ opacity: .65 }, { opacity: 1 }], 500);
+    scheduleScene();
+  }, 20000 + Math.random() * 10000);
+}
+document.addEventListener('visibilitychange', scheduleScene);
+stillArt.addEventListener('change', scheduleScene);
 const STAGES = [['design', 'Plan'], ['develop', 'Create'], ['validate', 'Review'], ['finalize', 'Export']];
 const doneStage = (s, k) => ({ design: !!s.approved || s.items.length > 0, develop: s.items.length > 0 && !todo(s).length, validate: s.items.length > 0 && !todo(s).length && s.items.every(C.signed), finalize: !!s.exported }[k]);
 const frame = (k, f) => { const s = cur(); if (!s) return '<section class="band"><div class="in narrow"><h1>No project is open</h1><p>Start a new one, or open one you saved.</p><div class="row"><a class="btn go" href="#home">Start</a><a class="btn" href="#projects">My projects</a></div></div></section>'; if (STAGES.some(([x]) => x === k) && s.stage !== k) { s.stage = k; keep(); }
@@ -30,7 +55,7 @@ V.home = () => { const L = recent().slice(0, 3); return `<section class="studio-
       ${studioChoice('workshop', ART.workshop, 'Workshop', 'Beyond Prompting · 75 minutes')}
     </div>
   </div>
-  <img src="mentors.webp" width="950" height="950" fetchpriority="high" alt="">
+  <img src="${studioScene}" width="950" height="950" fetchpriority="high" alt="">
 </div>
 ${L.length ? `<div class="stack home-recent"><div class="row between"><h2>Recent projects</h2><a href="#projects">View all</a></div><div class="recent">${L.map((s) => `<button data-a="open" data-v="${s.id}"><b>${esc(s.title || s.ask || 'Untitled project')}</b><span>${tally(s)}</span></button>`).join('')}</div></div>` : ''}
 </section>`; };
