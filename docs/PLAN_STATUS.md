@@ -1,14 +1,12 @@
-# Against the strategy of 2026-11-28
+# Against the v4.0 revision plan (26 December 2026)
 
-| Plan | Built | Note |
+| Phase | Built | Note |
 | --- | --- | --- |
-| Workshop mode with timers, roles, hints, export | Yes | Plus a facilitator run sheet for both decks |
-| Learn: three mini-lectures | Yes | |
-| Why AI here | Folded into Wrap-up and Learn | Laupichler and Goh figures left out: the deck marks them unchecked |
-| Prompt library | Yes | Seven, plus the builder and the v2.1 exemplar |
-| Studio: Generate, Review, Build my prompt | Yes | Adds a blind second reader and learner-result analysis |
-| Password gate, rate limits, no key in browser | Yes | Immutable request slots per session and day; only wrong passwords are limited, per hashed address |
-| Timeouts | Solved | Edge function streams; questions are written two at a time |
-| Who holds the key | Either | Netlify AI Gateway by default, or your own key |
-| Exemplar v2.0 | Replaced by v2.1 | Unlocks in Wrap-up after a group builds its own |
-| Address | Open | prove.mededlab.org was recommended |
+| 1 Workflow consolidation | Yes | Two entries, four stages, one project; place kept after a refresh |
+| 2 Design and editing | Yes | Request read on the device, then refined by the AI plan; revision compare |
+| 3 Validation and finalization | Yes | Three layers, batch overview, approved-only student version |
+| 4 Workshop | Yes | Same Studio project; locked baseline; packet assembled automatically |
+| 5 Identity and polish | Yes | Avatar, photo and details from LinsFHT; phone, tablet, desktop; light and dark |
+| 6 Advanced expansion | Deferred | As the plan asks |
+
+Not done: testing with the real AI, usability testing with faculty, review of the teaching content.

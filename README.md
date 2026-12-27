@@ -4,13 +4,12 @@ Plan, write, check and export multiple-choice questions with AI. Companion app t
 
 | Section | What it does |
 | --- | --- |
-| Write | Describe what to test, approve a blueprint, get drafted questions, review, sign off, export (Word, CSV) |
-| Check | Paste a question: instant flaw check, then an AI review and a better version |
-| Prompt | PROVE prompt builder with a coverage check, stress test and seven ready-made prompts |
-| Workshop | 75-minute runner: topics, roles, timers, worksheets, facilitator run sheet, group packet |
-| Learn | The three mini-lectures as short reads, with references |
+| Studio | Create or import questions, then Design, Develop, Validate and Finalize on one project |
+| My Projects | Open, duplicate, back up, restore and delete saved work |
+| Workshop | 75-minute guided layer over one Studio project: timer, task, optional roles, reflection, packet |
+| Toolkit | PROVE Builder, Prompt Library, Prompt Stress Test, Assessment Guide |
 
-The engine is Dr. Lin's **OB/GYN MCQ Designer v2.1** (`prompts/`), preserved through `public/prompt21.js`, with a specialty-neutral v3 orchestration layer and separate Bloom/difficulty controls. To move to a new prompt version, replace that text and keep its `##` headings, which `core.js` cuts by.
+The engine is Dr. Lin's **OB/GYN MCQ Designer v2.1** (`prompts/`), unchanged, through `public/prompt21.js`. The layer around it (planning, targeted revision, review) is versioned separately: `ENGINE` and `ORCH` in `core.js`. To move to a new prompt version, replace that text and keep its `##` headings, which `core.js` cuts by.
 
 ## Branches
 
@@ -49,24 +48,33 @@ npm test          # prompts, parser, flaw checks, key balance, item analysis
 npx netlify dev   # local site with the server function
 ```
 
-No build step. `public/` is the site: `data.js` (all teaching content), `core.js` (prompts and checks, no DOM), `app.js` (screens), `docx.js` (docx library, MIT).
+No build step. `public/` is the site. Scripts load in this order: `data.js` (teaching content), `prompt21.js`, `core.js` (prompts, parsing, checks, revision rules; no DOM), `qr.js` (offline QR, MIT), `state.js` (saving), `ai.js` (one service for built-in and external AI), `header.js` (icons, text size, QR, About), `studio.js`, `export.js`, `toolkit.js`, `workshop.js`, `app.js` (routing, events). `docx.js` loads only when a Word file is made.
 
 ## Changes
+
+**4.0** From toolbox to concierge. Two ways in (create, import), one project, four stages. A plain-language request sets learner, count, specialty, focus and difficulty; taps override it. Revisions are shown for comparison and held to the part asked for. Validation combines rule checks, the AI review and faculty approval. External AI uses the same prompt, shape and checks, with a repair prompt. The workshop runs on the Studio project, so nothing is copied between screens. Projects from 3.1 open as they are, and an untouched copy stays in the browser under `ai-mcq-v1-before-4`; 3.1 workshop worksheet notes other than the baseline and PROVE prompt are only in that copy.
 
 **3.1** Fixes: a tap right after typing no longer gets lost; getting a second reader, rewording the description or searching for sources no longer clears reviews; learner results are never deleted by an edit (if the wording changes they are kept, marked and left out of exports); sign-in works for a whole room. Simpler: start with the question box, one main button on the plan, details behind Adjust, the handout's four sign-off checks beside the question, one privacy tick, specialty used in every prompt. Netlify AI Gateway works again.
 
 **3.0** Independent learner, task, Bloom and intended difficulty; specialty selection; sign-off expires when the evidence or question changes; before/after comparison; request reservation.
 
-What clears what:
+What clears what (4.0):
 
-| Change | Sign-off | AI review | Learner results |
-| --- | --- | --- | --- |
-| Question or its plan | Cleared | Cleared | Kept; marked if the wording changed |
-| Sources, pearl, claims | Cleared | Kept | Kept |
-| Set title or description | Kept | Kept | Kept |
+| Change | Approval | Blind answer | Expert review | Learner results |
+| --- | --- | --- | --- | --- |
+| Vignette, lead-in or options | Cleared | Cleared | Cleared | Kept with the earlier wording |
+| Best answer | Cleared | Kept, compared again | Cleared | Kept |
+| Explanations, objective or sources | Cleared | Kept | Cleared | Kept |
+| Specialty | Cleared | Cleared | Cleared | Kept |
+| New concern from an AI review | Only the checks it touches | | | Kept |
+| Title or request | Kept | Kept | Kept | Kept |
+
+An AI answer carries a reference to the exact question or plan it was made for. If that changed, the answer is not used.
 
 ## Still to do
 
 - Faculty review of the teaching content, the example question and v2.1 itself (beta, not clinician validated)
 - Test about 10 real questions per workshop topic
+- Try 4.0 with the real AI on preview, then test it with a few faculty
 - Load test before the session
+- Deferred: LMS integration, research mode, comparing AI models, expanded item analytics

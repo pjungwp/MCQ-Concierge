@@ -1,7 +1,7 @@
 // Workshop and teaching content. Source: Beyond Prompting decks (short v1, LONG v1), syllabus v1 and handout.
 // Clinical topic hints are the decks' conceptual categories only: no thresholds, doses or recommendations are added here.
 const DATA = {
-VERSION: '3.1',
+VERSION: '4.0',
 LEVELS: [
   { n: 1, s: 'Pre-clinical', t: 'Pre-clinical student', d: 'Mechanisms and foundational knowledge' },
   { n: 2, s: 'Clerkship', t: 'Clinical medical student', d: 'Common presentations, diagnosis and first steps' },
@@ -25,12 +25,13 @@ SIGN: [
   { k: 'acc', t: 'It is accurate, fair and verified', h: 'You checked the key and every explanation against a source.' },
 ],
 QUICK: [
-  ['Deeper reasoning', 'Raise the reasoning demand: make the learner weigh findings, a contraindication or a patient-specific factor. Do not add length, irrelevant detail or obscure facts.'],
+  ['Deepen reasoning', 'Raise the reasoning demand: make the learner weigh findings, a contraindication or a patient-specific factor. Do not add length, irrelevant detail or obscure facts.'],
   ['Simpler', 'Lower the reasoning demand while keeping the learner level and objective fixed.'],
-  ['Better distractors', 'Replace the weakest distractors with ones built from plausible reasoning errors or common misconceptions for this learner. Keep exactly one defensible best answer.'],
-  ['Ask for the next step', 'Change the lead-in so it asks for a decision (most appropriate next step) instead of recognition, and rewrite the options to match.'],
-  ['Shorter vignette', 'Cut every detail the decision does not need. Keep one paragraph.'],
+  ['Improve distractors', 'Replace the weakest distractors with ones built from plausible reasoning errors or common misconceptions for this learner. Keep exactly one defensible best answer.'],
+  ['Clarify the lead-in', 'Rewrite the lead-in as one focused question that can be answered with the options covered. Change the options only if they no longer fit it.'],
+  ['Shorten the vignette', 'Cut every detail the decision does not need. Keep one paragraph.'],
   ['Remove cues', 'Make the options parallel in length, grammar and specificity, and remove any wording repeated between the vignette and the key.'],
+  ['Write the explanations', 'Write or rewrite the explanation for every option so each one fits the question and key exactly as they now stand, and update the pearl if needed.'],
 ],
 EXAMPLE: {
   before: { v: 'A 24-year-old woman has 4 days of vulvar itching and a thick, white vaginal discharge. A potassium hydroxide preparation shows pseudohyphae.', l: 'Which of the following is the diagnosis?', o: ['Appendicitis', 'Vulvovaginal candidiasis caused by Candida species, typically treated with an azole antifungal', 'Ovarian torsion', 'All of the above'], k: 1, m: { 0: 2, 1: 1, 2: 2, 3: 3, l: 4 } },
