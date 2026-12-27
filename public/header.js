@@ -31,12 +31,16 @@ function dialog(title, body) { dlg.innerHTML = `<div class="row between"><h2>${t
 addEventListener('popstate', () => { if (dlg.open) dlg.close(); });
 dlg.addEventListener('cancel', (e) => { e.preventDefault(); history.back(); }); dlg.addEventListener('click', (e) => { if (e.target === dlg) history.back(); });
 const sizeBody = () => `<div class="stack">${SIZES.map(([n, t]) => `<button data-a="size" data-v="${n}" aria-pressed="${setSize.n === n}">${t}</button>`).join('')}</div><p>Which of the following is the most appropriate next step?</p>`;
-const appLink = () => (/^https?:$/.test(location.protocol) && !['localhost', '127.0.0.1'].includes(location.hostname) && !inClaude ? location.origin + '/' : 'https://linsmcq.netlify.app/');
+const appLink = () => 'https://mededforge.org/apps/mcq/';
 Object.assign(A, {
   close: () => { history.back(); return 1; },
   size: (v) => { setSize(+v); dialog('Text size', sizeBody()); return 1; }, textsize: () => { dialog('Text size', sizeBody()); return 1; },
-  share: () => { const url = appLink(); dialog('Share MCQ Concierge', `<p>Scan to open the app. Your projects stay on this device.</p><canvas id="qr" role="img" aria-label="QR code for ${esc(url)}"></canvas><p class="url">${esc(url)}</p><button class="go" data-a="copyurl">Copy the link</button>`);
-    const m = qrEncoder.create(url).modules, c = $('#qr'), k = 8; c.width = c.height = (m.size + 8) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#163e3b'; for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return 1; },
+  share: () => { const url = appLink(); dialog('Share MCQ Concierge', `<div style="display:grid;justify-items:center;gap:12px;text-align:center;min-width:0">
+    <canvas id="qr" role="img" aria-label="Scan to open MCQ Concierge on MedEdForge" style="display:block;width:min(100%,296px,48dvh);height:auto;image-rendering:pixelated;border-radius:0"></canvas>
+    <a class="appURL" style="color:inherit;overflow-wrap:anywhere;text-underline-offset:3px" href="${url}">${url.slice(8)}</a>
+    <button class="go" data-a="copyurl">Copy link</button>
+  </div>`);
+    const m = qrEncoder.create(url,{errorCorrectionLevel:'M'}).modules, c = $('#qr'), k = 8; c.width = c.height = (m.size + 8) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#163e3b'; for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return 1; },
   copyurl: () => { copy(appLink(), 'Link copied'); return 1; },
 });
 V.about = () => `<section class="band"><div class="in narrow"><h1>About MCQ Concierge</h1><p>Design, refine and validate multiple-choice questions with AI, while faculty make the decisions. Companion to the workshop <b>Beyond Prompting: Evidence-Based Assessment Design With Artificial Intelligence</b>, APGO Faculty Development Seminar 2027.</p>
