@@ -27,9 +27,10 @@ document.addEventListener('input', (e) => { const el = e.target;
   if (el.dataset.pilot) { const [id, g, n] = el.dataset.pilot.split(':'), s = cur(), x = s.items.find((i) => i.id === id), p = C.pilotNow(x, true); p[g][n] = el.value === '' ? '' : Math.max(0, +el.value); p.at = Date.now(); save(s); return; }
   if ('wsrules' in el.dataset) { const s = wsSet(); if (s) { s.rules = el.value; save(s); } return; }
   const b = el.dataset.b; if (!b) return; const m = b.match(/^set\.items\.(\d+)\./); if (m) { const x = cur().items[m[1]]; if (editing !== x.id) { C.remember(x, 'Before your edit'); editing = x.id; } }
-  const [o, k] = at(b); if (!o) return; o[k] = 'num' in el.dataset ? (el.value === '' ? '' : +el.value) : el.value;
+  const [o, k] = at(b); if (!o) return; o[k] = b === 'draft.ask' ? readRequest(S.draft, el.value) : 'num' in el.dataset ? (el.value === '' ? '' : +el.value) : el.value;
   if (b.startsWith('set.')) save(); else keep();
   if (b === 'draft.ask') { const w = bad(el.value), q = $('#askwarn'); q.hidden = !w; q.textContent = w; const c = C.configure(S.draft); swapIn('#setup', JSON.stringify(c), setup); }
+  if ((b === 'draft.ask' || b === 'draft.sources') && $('#full-prove')) $('#full-prove').textContent = advancedText();
   if (el.dataset.live === 'found') swapIn('#found', el.value, found);
   if (/^set\.(rows|sources|ask)/.test(b) && $('#planact')) { swapIn('#planact', planState(cur()), () => planAct(cur())); }
   if (b.startsWith('prove.') && $('#pside')) $('#pside').innerHTML = proveSide(); });

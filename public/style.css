@@ -171,3 +171,19 @@ body:has(.studio-home) .brand span,.studio-intro em{color:var(--hot)}
  .studio-choice i{display:none}
  .studio-choice small{font-size:.875rem}
 }
+
+.intake-card .prefs summary{cursor:pointer}
+.customize-toggle{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3.2rem;margin-left:auto;padding:.6rem 1.25rem;border-radius:.85rem;background:var(--g);color:var(--ong);font-size:1.08rem;font-weight:700}
+.customize-toggle span{font:1.45rem/1 Arial;transform:translateY(-.12em)}
+.prefs[open] .customize-toggle span{transform:rotate(180deg) translateY(-.1em)}
+.prefs summary:hover .customize-toggle{box-shadow:0 0 0 3px var(--mline)}
+.intake-card #ask{min-height:8rem;max-height:max(13rem,42vh)}
+@media(max-width:42rem){
+ .customize-toggle{width:100%}
+ .intake-card #ask{min-height:12rem}
+ .pref-chips>span{flex:0 1 auto;overflow-wrap:anywhere}
+}
+.prompt-text{font:inherit;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto;margin:0;padding:.5rem}
+@media(max-width:42rem){.intake-action button{width:100%}}
+.prefs summary>.customize-toggle{flex:none}
+@media(max-width:42rem){.prefs summary>.pref-chips{flex-basis:100%}}

@@ -63,19 +63,103 @@ ${L.length ? `<div class="stack home-recent"><div class="row between"><h2>Recent
 /* ---------- way in 1: say what to assess ---------- */
 const src3 = (w, k) => (w.from[k] === 'request' ? '<em class="fromreq">from your request</em>' : '');
 const setup = () => { const d = S.draft, c = C.configure(d), counts = [1, 3, 5, 10]; if (!counts.includes(c.count)) counts.push(c.count);
-  return `<details data-k="prefs" class="prefs"><summary><span class="pref-chips"><span>${esc(c.specialty)}</span><span>${esc(C.lvl(c.level).s)}</span><span>${plural(c.count, 'question')}</span><span>${esc(c.difficulty)} difficulty</span></span><u>Customize</u></summary><div class="stack"><div class="g2 tight"><label class="f"><span>Learner ${src3(c, 'level')}</span><select id="d-level" data-pick="level" data-num>${D.LEVELS.map((l) => `<option value="${l.n}" ${l.n === c.level ? 'selected' : ''}>${esc(l.t)}</option>`).join('')}</select></label>
-<div class="f"><span>Number of questions ${src3(c, 'count')}</span><div class="seg" role="group" aria-label="Number of questions">${counts.sort((a, b) => a - b).map((n) => `<button type="button" data-a="pick" data-v="count:${n}" aria-pressed="${n === c.count}">${n}</button>`).join('')}</div></div></div>
+  return `<details data-k="prefs" class="prefs"><summary><span class="pref-chips"><span>${esc(c.specialty)}</span><span>${esc(C.lvl(c.level).s)}</span><span>${plural(c.count, 'question')}</span><span>${esc(c.difficulty)} difficulty</span></span><span class="customize-toggle">Customize <span aria-hidden="true">⌄</span></span></summary><div class="stack"><div class="g2 tight"><label class="f"><span>Learner ${src3(c, 'level')}</span><select id="d-level" data-pick="level" data-num>${D.LEVELS.map((l) => `<option value="${l.n}" ${l.n === c.level ? 'selected' : ''}>${esc(l.t)}</option>`).join('')}</select></label>
+<div class="f"><span>Number of questions ${src3(c, 'count')}</span><div class="seg" role="group" aria-label="Number of questions">${counts.sort((a, b) => a - b).map((n) => `<button type="button" id="count-${n}" data-a="pick" data-v="count:${n}" aria-pressed="${n === c.count}">${n}</button>`).join('')}</div></div></div>
 <div class="g2 tight"><label class="f">Specialty<select id="d-spec" data-pick="specialty">${D.SPECIALTIES.map((x) => `<option ${x === c.specialty ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label><label class="f">Intended difficulty<select id="d-diff" data-pick="difficulty">${['Mixed', ...D.DIFFICULTY].map((x) => `<option ${x === c.difficulty ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label class="f">Answer options<select id="d-opt" data-pick="options" data-num>${[3, 4, 5].map((x) => `<option ${x === c.options ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
-<div class="f"><b>How many of each</b><div class="mix">${Object.entries(D.TASKS).map(([k, t]) => `<div>${t.t}<div class="n"><button type="button" data-a="mix" data-v="${k}:-1" aria-label="Fewer ${t.t}">−</button><b>${c.mix[k]}</b><button type="button" data-a="mix" data-v="${k}:1" aria-label="More ${t.t}">+</button></div></div>`).join('')}</div></div></div></details>`; };
+<div class="f"><b>How many of each</b><div class="mix">${Object.entries(D.TASKS).map(([k, t]) => `<div>${t.t}<div class="n"><button type="button" id="less-${k}" data-a="mix" data-v="${k}:-1" aria-label="Fewer ${t.t}">−</button><b>${c.mix[k]}</b><button type="button" id="more-${k}" data-a="mix" data-v="${k}:1" aria-label="More ${t.t}">+</button></div></div>`).join('')}</div></div></div></details>`; };
 const srcField = (b) => F(b, 'Your sources', { rows: 3, hint: 'Paste the guideline passage, protocol or objectives to rely on, with the document name. Without them, faculty must verify every claim.' });
-const intake = (standalone = true) => { const d = S.draft; return `<form data-f="create" class="stack intake-card"><${standalone ? 'h1' : 'h2'}>What would you like to assess?</${standalone ? 'h1' : 'h2'}><textarea id="ask" class="big" data-b="draft.ask" rows="3" aria-label="What would you like to assess?" placeholder="Create five questions on preeclampsia for third-year medical students. Focus on diagnosis and initial management.">${esc(d.ask)}</textarea>
+// Keep the editable topic separate from the generated settings line. This
+// prevents the example and the default settings from feeding back into infer().
+function requestLine(d) {
+  const c = C.configure(d), m = c.mix;
+  const who = ['', 'pre-clinical students', 'clinical medical students', 'junior residents', 'senior residents', 'board-level learners'][c.level];
+  const mix = d.pick.mix ? ` (${m.recall} recall, ${m.dx} diagnosis, ${m.mgmt} management)` : '';
+  return `Create ${plural(c.count, 'question')} for ${who} in ${c.specialty} with ${c.options} options each and ${c.difficulty.toLowerCase()} difficulty${mix}.`;
+}
+function requestExample(d) {
+  const topic = {'OB/GYN':'preeclampsia','Family medicine':'preventive care','Internal medicine':'heart failure','Emergency medicine':'acute chest pain',Pediatrics:'childhood asthma',Surgery:'appendicitis',Psychiatry:'depression'}[C.configure(d).specialty] || 'patient communication';
+  return requestLine(d) + ' Topic: ' + topic + '.';
+}
+function syncRequest() {
+  const d = S.draft, c = C.configure(d);
+  if (!d.ask.trim()) { d.settingsLine = requestLine(d); return; }
+  // Only replace explicit request wording. Never replace numbers in a case.
+  if (d.pick.count || d.pick.mix) {
+    d.ask = d.ask.replace(/\b(?:\d{1,2}|a|one|single|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s+((?:(?:easy|moderate|challenging|hard|mixed|clinical|case-based|board-style|multiple-choice)\s+)*)(questions?|mcqs?|items?|vignettes?)\b/i,
+      (_, adj, noun) => c.count + ' ' + adj + noun.replace(/s$/i, '') + (c.count === 1 ? '' : 's'));
+  }
+  if (d.pick.level) {
+    const learners = ['', 'pre-clinical students', 'clinical medical students', 'junior residents', 'senior residents', 'board-level learners'];
+    d.ask = d.ask.replace(/\bfor (?:the )?(?:(?:first|second|third|fourth|[1-4](?:st|nd|rd|th))[- ]year |junior |senior |pre-?clinical |clinical |board-level )?(?:medical students?|students?|residents?|interns?|learners?|MS[1-4]s?|PGY-?[1-7]s?)\b/i, 'for ' + learners[c.level]);
+  }
+  if (d.pick.difficulty) d.ask = d.ask.replace(/\b(easy|moderate|challenging|hard|mixed)(?=\s+(?:questions?|mcqs?|items?|vignettes?)\b)/i, c.difficulty.toLowerCase());
+  if (d.pick.options) d.ask = d.ask.replace(/\b(?:[345]|three|four|five)(?= (?:answer )?(?:options|choices)\b)/i, String(c.options));
+  // Normalize only conventional request openings. Preserve the topic, clinical
+  // details, additional sentences, and any inferred settings removed here.
+  const body = d.ask.replace(/^\s*(?:(?:create|write|make|generate|draft|give me)\s+)?(?:\d{1,2}|a|one|single|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty)\s+(?:(?:easy|moderate|challenging|hard|mixed|multiple-choice)\s+)?(?:questions?|mcqs?|items?)\s+(?:on|about|regarding|covering)\s+/i, '');
+  if (body !== d.ask) {
+    const clean = body.replace(/\s+for (?:the )?(?:(?:first|second|third|fourth|[1-4](?:st|nd|rd|th))[- ]year |junior |senior |pre-?clinical |clinical |board-level )?(?:medical students?|students?|residents?|interns?|learners?|MS[1-4]s?|PGY-?[1-7]s?)(?=[.,;!?]|$)/i, '');
+    if (clean.trim()) {
+      d.ask = clean;
+      const after = C.configure(d);
+      for (const k of ['count','level','difficulty','specialty']) {
+        if (after[k] !== c[k]) d.pick[k] = c[k];
+      }
+    }
+  }
+  d.settingsLine = requestLine(d);
+}
+function requestValue(d) {
+  return d.settingsLine ? d.settingsLine + ' Topic: ' + d.ask : d.ask;
+}
+function readRequest(d, value) {
+  const prefix = d.settingsLine + ' Topic: ';
+  if (d.settingsLine && value.startsWith(prefix)) return value.slice(prefix.length);
+  // Allow direct edits to the generated sentence without stacking a new one.
+  const edited = value.match(/^Create (\d{1,2}) questions? for (.+?) in (.+?) with ([345]) options each and (mixed|easy|moderate|challenging) difficulty(?: \((\d+) recall, (\d+) diagnosis, (\d+) management\))?\. Topic: (.*)$/is);
+  if (d.settingsLine && edited && +edited[1] > 0 && +edited[1] <= 20) {
+    const [, n, audience, specialty, options, diff, recall, dx, mgmt, topic] = edited;
+    const i = C.infer(audience);
+    d.pick = { ...d.pick, count: +n, options: +options, difficulty: diff[0].toUpperCase() + diff.slice(1).toLowerCase() };
+    if (i.level) d.pick.level = i.level;
+    if (D.SPECIALTIES.includes(specialty)) d.pick.specialty = specialty;
+    if (+recall + +dx + +mgmt === +n) d.pick.mix = { recall: +recall, dx: +dx, mgmt: +mgmt };
+    else delete d.pick.mix;
+    d.settingsLine = value.slice(0, value.length - topic.length - ' Topic: '.length);
+    return topic;
+  }
+  if (!value.trim()) delete d.settingsLine;
+  else if (!value.includes('. Topic: ')) delete d.settingsLine;
+  else if (d.settingsLine) {
+    const at = value.indexOf('. Topic: ');
+    d.settingsLine = value.slice(0, at + 1);
+    return value.slice(at + 9);
+  }
+  return value;
+}
+function promptProblem(d) {
+  return !d.ask.trim() ? 'Say what you want to assess first.' : bad(d.ask) || bad(d.sources) || bad(d.rules);
+}
+function advancedText() {
+  const d = S.draft;
+  return promptProblem(d) || C.directPrompt(d, requestValue(d));
+}
+A.copyFull = () => {
+  const error = promptProblem(S.draft);
+  if (error) { $('#ask').focus(); toast(error); return 1; }
+  if (!S.attest) { $('#attest').focus(); toast('Tick the privacy line first.'); return 1; }
+  copy(advancedText(), 'Full PROVE prompt copied. Paste it into your AI.');
+  return 1;
+};
+const intake = (standalone = true) => { const d = S.draft; return `<form data-f="create" class="stack intake-card"><${standalone ? 'h1' : 'h2'}>What would you like to assess?</${standalone ? 'h1' : 'h2'}><textarea id="ask" class="big" data-b="draft.ask" rows="3" aria-label="What would you like to assess?" placeholder="${esc(requestExample(d))}">${esc(requestValue(d))}</textarea>
 <p class="err" id="askwarn" role="alert" ${bad(d.ask) ? '' : 'hidden'}>${esc(bad(d.ask))}</p>
 ${d.rules ? `<p class="note row between"><span>Using your prompt: <b>${esc(d.ruleName || 'PROVE prompt')}</b></span><button type="button" class="txt" data-a="norules">Remove</button></p>` : ''}
 <div id="setup" class="stack">${setup()}</div>${fold('dsrc', 'Add teaching material', srcField('draft.sources'), { note: 'Optional', open: !!d.sources })}
-${gate()}<div class="row intake-action"><span class="hint">Review your plan before writing questions.</span><button class="go" type="submit">Create blueprint <span aria-hidden="true">→</span></button></div></form>`; };
+${fold('advanced', 'Advanced prompt · PROVE', '<pre class="prompt-text" id="full-prove">' + esc(advancedText()) + '</pre>', { note: 'Included' })}
+${gate()}<div class="row intake-action"><button type="button" data-a="copyFull">Copy full prompt</button><button class="go" type="submit">Create blueprint <span aria-hidden="true">→</span></button></div><small class="hint">Copy for your own AI, or create a blueprint here. The prompt includes your teaching material.</small></form>`; };
 V.new = () => `<section class="band"><div class="in narrow">${intake()}</div></section>`;
 SUBMIT.create = () => { const d = S.draft; if (!d.ask.trim()) { $('#ask').focus(); return toast('Say what you want to assess first.'); } if (!S.attest) { $('#attest').focus(); return toast('Tick the privacy line first.'); } const stop = bad(d.ask) || bad(d.sources); if (stop) return toast(stop);
-  const s = C.project(d); S.draft = { ...fresh().draft }; openSet(s, 'design'); if (autoAI()) setTimeout(() => job('plan', { s: s.id }), 60); };
+  const s = C.project(d); if (d.settingsLine) s.ask = requestValue(d).trim(); S.draft = { ...fresh().draft }; openSet(s, 'design'); if (autoAI()) setTimeout(() => job('plan', { s: s.id }), 60); };
 
 /* ---------- way in 2: bring questions ---------- */
 const found = () => { const i = S.imp, stop = bad(i.text), Q = C.parseMany(i.text); if (!i.text.trim()) return '<p class="hint">Put each option on its own line, starting with A., B., C. and D. Add “Answer: B” if you have it. You can paste several questions at once.</p>'; if (stop) return `<p class="err" role="alert">${esc(stop)}</p>`; if (!Q.length) return '<p class="note">No question can be read yet. Each option needs its own line, starting with A., B., C. and D.</p>';
@@ -181,7 +265,7 @@ function startFix(ask, scope, label) { const { s, x } = now(); change = { x: x.i
 Object.assign(A, {
   open: (v) => { const s = S.sets[v]; S.cur = v; T = newTry(); if (s.ws) S.ws.pid = v; go('studio-' + (s.stage || 'design')); }, del: (v) => { S.sure = v; }, delyes: (v) => { drop(v); toast('Deleted'); }, wipe: () => { Object.keys(S.sets).forEach(drop); toast('All projects deleted'); },
   dup: (v) => { const s = C.clone(S.sets[v]), m = {}; s.id = C.uid(); s.title = (s.title || 'Project') + ' (copy)'; s.rows.forEach((r) => { m[r.id] = C.uid(); r.id = m[r.id]; }); s.items.forEach((i) => { i.id = C.uid(); i.row = m[i.row]; }); delete s.ws; s.made = Date.now(); S.sets[s.id] = s; save(s); toast('Copied'); },
-  pick: (v) => { const [k, n] = v.split(':'); setPick(k, +n); }, mix: (v) => { const [k, n] = v.split(':'), m = { ...C.configure(S.draft).mix }; m[k] = Math.max(0, Math.min(10, m[k] + +n)); if (m.recall + m.dx + m.mgmt > 0) S.draft.pick = { ...S.draft.pick, mix: m, count: undefined }; }, norules: () => { S.draft.rules = ''; S.draft.ruleName = ''; },
+  pick: (v) => { const [k, n] = v.split(':'); setPick(k, +n); }, mix: (v) => { const [k, n] = v.split(':'), m = { ...C.configure(S.draft).mix }; m[k] = Math.max(0, Math.min(10, m[k] + +n)); if (m.recall + m.dx + m.mgmt > 0) setPick('mix', m); }, norules: () => { S.draft.rules = ''; S.draft.ruleName = ''; },
   demo: () => { const x = D.EXAMPLE.before; S.imp.text = `${x.v} ${x.l}\n${x.o.map((o, i) => `${ABC[i]}. ${o}`).join('\n')}\nAnswer: ${ABC[x.k]}`; },
   doimport: () => { const i = S.imp, Q = C.parseMany(i.text); if (!S.attest) { $('#attest').focus(); toast('Tick the privacy line first.'); return 1; } const L = Q.map((q) => ({ ...q, key: q.key >= 0 ? q.key : i.keys[C.version(q)] ?? -1 })), no = L.findIndex((q) => q.key < 0); if (no >= 0) { $('#ik-' + no)?.focus(); toast(`Choose the best answer for question ${no + 1}.`); return 1; }
     const s = C.blank({ kind: 'import', specialty: i.specialty, level: i.level, options: L[0].options.length, title: L.length === 1 ? 'Imported question' : `${L.length} imported questions`, ask: 'Improve existing questions' }); L.forEach((q) => { const r = C.row(i.level, C.taskOf(q)), x = { id: C.uid(), row: r.id, vignette: q.vignette, leadin: q.leadin, options: C.clone(q.options), key: q.key, pearl: '', bloom: '', difficulty: '', verify: [], sources: [], flag: 'verify', flagWhy: '', checks: {}, history: [], by: 'imported' }; x.whyFor = C.whyContext(x); s.rows.push(r); s.items.push(x); }); s.approved = Date.now(); S.imp = fresh().imp; openSet(s, 'develop'); return 1; },
@@ -201,6 +285,6 @@ Object.assign(A, {
   drafts: (v, e) => { drafts = e.checked; }, uncover: () => { T.note = $('#cover').value.trim(); T.open = true; }, pickopt: (v) => { T.pick = +v; if (T.pick === cur().items[T.i].key) T.right++; }, nextq: () => { T = { ...T, i: T.i + 1, open: false, pick: -1, note: '' }; scrollTo(0, 0); }, restart: () => { T = newTry(); },
   saveprompt: () => { const s = cur(), p = C.proveFrom(s); S.prompts.push({ id: C.uid(), t: s.title || 'My prompt', p, at: Date.now() }); S.prove = { ...p }; toast('Saved to your Toolkit'); keep(); go('toolkit-library'); return 1; },
 });
-function setPick(k, v) { const p = { ...S.draft.pick, [k]: v }; if (k === 'count') delete p.mix; S.draft.pick = p; }
+function setPick(k, v) { const p = { ...S.draft.pick, [k]: v }; if (k === 'count') delete p.mix; if (k === 'mix') delete p.count; S.draft.pick = p; syncRequest(); }
 function drop(id) { delete S.sets[id]; S.gone.push(id); if (S.cur === id) S.cur = null; if (S.ws.pid === id) S.ws.pid = ''; S.sure = null; dirty.add(id); keep(); clearTimeout(timer); push(); }
 SUBMIT.change = () => { const v = $('#change').value.trim(); if (v.length < 4) return toast('Say what to change.'); const stop = bad(v); if (stop) return toast(stop); startFix(v, null, v.slice(0, 120)); };

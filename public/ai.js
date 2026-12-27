@@ -85,6 +85,10 @@ const login = () => `<form class="box" data-f="login"><label class="f">Workshop 
 const tdata = (k, t) => `data-k2="${k}" data-t="${esc(JSON.stringify(t))}"`;
 const chooseAI = (k, t) => `<div class="stack"><h3>Continue with your preferred AI</h3><div class="two"><button class="choice" data-a="ai" data-v="built" ${tdata(k, t)}>${ic('spark')}<b>Generate here</b><span>Use the integrated AI assistant.</span></button><button class="choice" data-a="ai" data-v="own">${ic('swap')}<b>Use my own AI</b><span>Continue in ChatGPT or Claude.</span></button></div><p class="hint">You choose once. You can switch at any step.</p></div>`;
 /** t: ids of what the job works on. main: this is the screen's one primary action. */
+function jobPreview(k, t) {
+  const c = resolve(t), j = JOBS[k];
+  return fold('prompt-' + keyOf(k,t), 'Advanced prompt · PROVE', '<pre class="prompt-text">' + esc(C.sealed(j.prompt(c), j.ref(c))) + '</pre>', { note: 'Included' });
+}
 function aiUI(k, t, { label = JOBS[k].b, dis = '', main: big = true } = {}) {
   const key = keyOf(k, t), j = JOBS[k], h = hand[key], built = mode() === 'built', err = errs[key];
   if (!S.attest) return gate();
@@ -93,6 +97,7 @@ function aiUI(k, t, { label = JOBS[k].b, dis = '', main: big = true } = {}) {
   if (built) return `<div class="stack ai">${trouble}${!signedIn() ? login() : `${h ? `<button class="go" data-a="repair" ${tdata(k, t)} ${busy[key] ? 'disabled' : ''}>${busy[key] ? 'Repairing…' : 'Ask the AI to repair its answer'}</button>` : ''}<button class="${big && !h ? 'go' : ''}" data-a="job" ${tdata(k, t)} ${busy[key] || dis ? 'disabled' : ''}>${busy[key] ? `<i class="spin"></i>${esc(j.doing)}` : esc(err && !h ? 'Try again' : label)}</button>`}${dis ? `<p class="hint">${esc(dis)}</p>` : ''}<p class="hint">Sends ${j.sends} to this site’s AI (Claude). ${other}</p></div>`;
   return `<div class="stack ai handoff"><p class="away">${ic('out')}<span><b>This leaves the app.</b> The prompt holds ${j.sends}. Your AI provider will receive it.</span></p>${dis ? `<p class="hint">${esc(dis)}</p>` : ''}
 <div><b>1. Copy the prompt and open your AI</b><div class="row"><button class="${big ? 'go' : ''}" data-a="copyjob" data-v="chatgpt" ${tdata(k, t)} ${dis ? 'disabled' : ''}>ChatGPT</button><button class="${big ? 'go' : ''}" data-a="copyjob" data-v="claude" ${tdata(k, t)} ${dis ? 'disabled' : ''}>Claude</button><button data-a="copyjob" data-v="" ${tdata(k, t)} ${dis ? 'disabled' : ''}>Copy only</button></div><p class="hint">Paste it there and send it.${k === 'solve' ? ' Use a new chat, so it cannot see the key.' : ''}</p></div>
+${['plan','write'].includes(k) ? jobPreview(k,t) : ''}
 <label class="f">2. Paste its whole answer here<textarea id="paste-${esc(key)}" rows="2" data-paste></textarea></label>${trouble}${h ? `<div class="row"><button class="go" data-a="copyrepair" ${tdata(k, t)}>Copy a repair prompt</button></div><p class="hint">Send it in the same chat, then paste the new answer above. Nothing you have is lost.</p>` : ''}<div class="row"><button data-a="paste" ${tdata(k, t)} ${dis ? 'disabled' : ''}>Use this answer</button>${other}</div></div>`;
 }
 const target = (e) => [e.dataset.k2, JSON.parse(e.dataset.t)];
