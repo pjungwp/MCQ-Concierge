@@ -1,7 +1,7 @@
 // Workshop and teaching content. Source: Beyond Prompting decks (short v1, LONG v1), syllabus v1 and handout.
 // Clinical topic hints are the decks' conceptual categories only: no thresholds, doses or recommendations are added here.
 const DATA = {
-VERSION: '4.0',
+VERSION: '4.1',
 LEVELS: [
   { n: 1, s: 'Pre-clinical', t: 'Pre-clinical student', d: 'Mechanisms and foundational knowledge' },
   { n: 2, s: 'Clerkship', t: 'Clinical medical student', d: 'Common presentations, diagnosis and first steps' },
