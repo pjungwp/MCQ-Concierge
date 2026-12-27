@@ -1,0 +1,8 @@
+// Network first, so a new release always wins; the saved copy keeps the workshop usable on bad conference Wi-Fi.
+const C = 'mcq-concierge-v3';
+self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(C).then((c) => c.addAll(['./', 'data.js', 'prompt21.js', 'core.js', 'app.js', 'docx.js', 'icon.svg', 'manifest.webmanifest']))); });
+self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin || new URL(e.request.url).pathname.startsWith('/api/')) return;
+  e.respondWith(fetch(e.request).then((r) => { if (r.ok || r.type === 'opaque') { const k = r.clone(); caches.open(C).then((c) => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || (e.request.mode === 'navigate' ? caches.match('./') : Response.error()))));
+});
