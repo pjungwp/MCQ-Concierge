@@ -40,9 +40,7 @@ const studioChoice = (path, art, title, description) => `
 A.studioMenu = () => dialog('Studio menu', `<div class="stack">
   <a class="btn" href="#projects">My projects</a>
   <a class="btn" href="#toolkit">Toolkit</a>
-  <button data-a="textsize">Text size</button>
-  <button data-a="share">Share with a QR code</button>
-  <a class="btn" href="#about">About</a>
+  <a class="btn" href="#workshop">Workshop</a>
 </div>`);
 V.home = () => { const L = recent().slice(0, 3); return `<section class="studio-home">
 <div class="studio-intro">

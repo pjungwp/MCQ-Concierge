@@ -1,4 +1,4 @@
-// Icons, text size, QR sharing and About. The avatar, photograph and biography are the ones in Dr. Lin's Fetal Monitoring Simulator.
+// Icons, dialogs and About. The header itself is app-header.js, from app-skins. The avatar, photograph and biography are the ones in Dr. Lin's Fetal Monitoring Simulator.
 const ICONS = {
   spark: '<path d="M12 3l2 5.6L19.6 11 14 13l-2 6-2-6-5.6-2L10 8.600z" fill="#e8a33d"/><circle cx="19" cy="5" r="1.800" fill="#c4552f"/><circle cx="5" cy="18.500" r="1.500" fill="#2f8f7e"/>',
   swap: '<path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500" fill="none" stroke="#2f8f7e" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -22,27 +22,12 @@ const ART = {
   workshop: '<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="22" fill="#e5dbf2"/><circle cx="60" cy="45" r="27" fill="#fffdf8" stroke="#6a4c93" stroke-width="5"/><path d="M60 45V18a27 27 0 0119 46z" fill="#e8a33d"/><circle cx="60" cy="45" r="4" fill="#163e3b"/><path d="M60 45V25" stroke="#163e3b" stroke-width="4" stroke-linecap="round"/><g><circle cx="33" cy="83" r="8" fill="#c4552f"/><path d="M19 106c0-9 6-13 14-13s14 4 14 13z" fill="#c4552f"/><circle cx="87" cy="83" r="8" fill="#2f8f7e"/><path d="M73 106c0-9 6-13 14-13s14 4 14 13z" fill="#2f8f7e"/><circle cx="60" cy="86" r="8" fill="#163e3b"/><path d="M46 109c0-9 6-13 14-13s14 4 14 13z" fill="#163e3b"/></g></svg>',
   done: '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M42 66L30 110l18-9 12 15 8-46zM78 66l12 44-18-9-12 15-8-46z" fill="#c4552f"/><circle cx="60" cy="48" r="38" fill="#e8a33d"/><circle cx="60" cy="48" r="28" fill="#fffdf8"/><path d="M47 49l9 9 18-20" fill="none" stroke="#06675c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
-const SIZES = [[100, 'Standard'], [115, 'Large'], [130, 'Extra large']], SZK = 'mcq-text-size';
-function setSize(n) { if (!SIZES.some(([x]) => x === n)) n = 100; document.documentElement.style.fontSize = n + '%'; setSize.n = n; try { localStorage.setItem(SZK, String(n)); } catch (e) { /* this visit only */ } }
-let first = 100; try { first = +localStorage.getItem(SZK) || 100; } catch (e) { /* default */ } setSize(first);
 /* Dialogs sit on top of the page; the phone's back button closes them. */
 const dlg = $('#dlg');
 function dialog(title, body) { dlg.innerHTML = `<div class="row between"><h2>${title}</h2><button data-a="close" aria-label="Close">Close</button></div>${body}`; if (!dlg.open) { history.pushState({ dlg: 1 }, ''); dlg.showModal(); } }
-addEventListener('popstate', () => { if (dlg.open) dlg.close(); });
+addEventListener('popstate', (e) => { if (dlg.open) dlg.close(); else if (e.state?.dlg) history.back(); }); // the step a followed link left behind
 dlg.addEventListener('cancel', (e) => { e.preventDefault(); history.back(); }); dlg.addEventListener('click', (e) => { if (e.target === dlg) history.back(); });
-const sizeBody = () => `<div class="stack">${SIZES.map(([n, t]) => `<button data-a="size" data-v="${n}" aria-pressed="${setSize.n === n}">${t}</button>`).join('')}</div><p>Which of the following is the most appropriate next step?</p>`;
-const appLink = () => 'https://mededforge.org/apps/mcq/';
-Object.assign(A, {
-  close: () => { history.back(); return 1; },
-  size: (v) => { setSize(+v); dialog('Text size', sizeBody()); return 1; }, textsize: () => { dialog('Text size', sizeBody()); return 1; },
-  share: () => { const url = appLink(); dialog('Share MCQ Concierge', `<div style="display:grid;justify-items:center;gap:12px;text-align:center;min-width:0">
-    <canvas id="qr" role="img" aria-label="Scan to open MCQ Concierge on MedEdForge" style="display:block;width:min(100%,296px,48dvh);height:auto;image-rendering:pixelated;border-radius:0"></canvas>
-    <a class="appURL" style="color:inherit;overflow-wrap:anywhere;text-underline-offset:3px" href="${url}">${url.slice(8)}</a>
-    <button class="go" data-a="copyurl">Copy link</button>
-  </div>`);
-    const m = qrEncoder.create(url,{errorCorrectionLevel:'M'}).modules, c = $('#qr'), k = 8; c.width = c.height = (m.size + 8) * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#163e3b'; for (let y = 0; y < m.size; y++) for (let x = 0; x < m.size; x++) if (m.get(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k); return 1; },
-  copyurl: () => { copy(appLink(), 'Link copied'); return 1; },
-});
+A.close = () => { history.back(); return 1; };
 V.about = () => `<section class="band"><div class="in narrow"><h1>About MCQ Concierge</h1><p>Design, refine and validate multiple-choice questions with AI, while faculty make the decisions. Companion to the workshop <b>Beyond Prompting: Evidence-Based Assessment Design With Artificial Intelligence</b>, APGO Faculty Development Seminar 2027.</p>
 <div class="who"><img src="photo.webp" width="96" height="96" alt="Dr. Weiping Lin"><p><b>Weiping Lin, D.O., FACOG, FACOOG</b><br><a href="mailto:Wlin@holyname.org">Wlin@holyname.org</a></p></div>
 <p><b>Workshop faculty:</b> Raimot Olanrewaju, MD; Weiping Lin, DO; Alexis Gimovsky, MD; Hedwige “Didi” Saint Louis, MD, MPH.</p>

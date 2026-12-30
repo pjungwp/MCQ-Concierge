@@ -12,21 +12,19 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div>
-<a class="brand" href="#home"><img src="avatar.webp" width="46" height="46" alt=""><b>MCQ <span>Concierge</span></b></a>
-<div class="studio-tools"><a class="btn" href="#projects">My projects</a><button data-a="studioMenu" aria-haspopup="dialog">☰ Menu</button></div>
+<header class="top"><app-header app-title="MCQ Concierge" accent="Concierge" home="#home" about="#about" text-key="mcq-text-size" share-url="https://mededforge.org/apps/mcq/">
 <nav aria-label="Main"><a href="#home" data-n="studio">Studio</a><a href="#projects" data-n="projects">My Projects</a><a href="#workshop" data-n="workshop">Workshop</a><a href="#toolkit" data-n="toolkit">Toolkit</a></nav>
-<div class="utils"><button data-a="textsize" aria-label="Text size" title="Text size" aria-haspopup="dialog"><b aria-hidden="true">A<small>A</small></b></button><button data-a="share" aria-label="Share with a QR code" title="Share" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M1 1h8v8H1zM3 3v4h4V3zM11 1h8v8h-8zM13 3v4h4V3zM1 11h8v8H1zM3 13v4h4v-4z"/><path d="M11 11h3v3h-3zm5 0h3v5h-2v-3h-1zm-5 5h3v3h-3zm4 1h4v2h-4z"/></svg></button><a href="#about" aria-label="About" title="About"><b aria-hidden="true" class="im">i</b></a></div>
-</div></header>
+<button class="home-menu" data-a="studioMenu" aria-haspopup="dialog">☰ Menu</button>
+</app-header></header>
 <div id="nosave" role="alert" hidden><span><b>Your work is not being saved.</b> This browser’s storage is full or turned off. Download a backup before you close this page.</span><button data-a="backup">Download a backup</button></div>
 <main id="main" tabindex="-1"></main>
 <footer>AI drafts. Faculty decide. Start with formative use. Never enter patient information, identifiable learner data or secure exam items. <span id="ver"></span></footer>
 <div id="toast" role="status"></div>
 <dialog id="dlg"></dialog>
+<script src="app-header.js"></script>
 <script src="data.js"></script>
 <script src="prompt21.js"></script>
 <script src="core.js"></script>
-<script src="qr.js"></script>
 <script src="state.js"></script>
 <script src="ai.js"></script>
 <script src="header.js"></script>
